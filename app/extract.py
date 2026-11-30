@@ -1,4 +1,5 @@
 """LLM이 뽑은 마감 항목 검증 (순수 로직)."""
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -36,6 +37,18 @@ def _clean_str(value: object) -> str:
     return _norm(value) if isinstance(value, str) else ""
 
 
+def _midnight_means_end_of_day(due: datetime, evidence: str) -> datetime:
+    """R11: '12/18 자정까지'를 LLM이 12/18 00:00으로 주면 12/18 23:59:59로 본다.
+
+    근거에 그 날짜가 직접 적혀 있을 때만 고친다 (이미 12/19 00:00으로 읽은 경우는 그대로).
+    """
+    if "자정" not in evidence or (due.hour, due.minute, due.second) != (0, 0, 0):
+        return due
+    m, d = due.month, due.day
+    named = re.search(rf"(?<!\d){m}\s*/\s*{d}(?!\d)|(?<!\d){m}\s*월\s*{d}\s*일", evidence)
+    return due.replace(hour=23, minute=59, second=59) if named else due
+
+
 def validate_item(raw: object, source: str, now: datetime) -> tuple[Deadline | None, str | None]:
     if not isinstance(raw, dict):
         return None, "not_object"
@@ -48,6 +61,7 @@ def validate_item(raw: object, source: str, now: datetime) -> tuple[Deadline | N
     due = parse_deadline(raw.get("due"), now)
     if due is None:
         return None, "invalid_date"
+    due = _midnight_means_end_of_day(due, evidence)
     return Deadline(course=_clean_str(raw.get("course")), title=title, due=due, evidence=evidence), None
 
 

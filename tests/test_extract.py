@@ -119,3 +119,33 @@ def test_validate_items_rejects_non_list():
     result = validate_items({"title": "x"}, SOURCE, NOW)
     assert result.deadlines == []
     assert result.discarded == {"not_list": 1}
+
+
+# --- R11: "자정까지" (실제 LLM 실행에서 발견: "12/18 자정까지" → 12/18 00:00으로 응답) ---
+
+MIDNIGHT_SOURCE = "[캡스톤디자인] 최종 결과물은 12/18 자정까지 깃헙에 올리세요."
+
+
+def midnight_item(due):
+    return {"course": "캡스톤디자인", "title": "최종 결과물", "due": due,
+            "evidence": "최종 결과물은 12/18 자정까지 깃헙에 올리세요."}
+
+
+def test_midnight_on_the_named_day_means_end_of_that_day():
+    d, reason = validate_item(midnight_item("2026-12-18 00:00"), MIDNIGHT_SOURCE, NOW)
+    assert reason is None
+    assert d.due == datetime(2026, 12, 18, 23, 59, 59, tzinfo=KST)
+
+
+def test_midnight_already_read_as_next_day_is_kept():
+    # LLM이 이미 "다음 날 00:00"으로 해석했다면 하루를 더 밀지 않는다
+    d, _ = validate_item(midnight_item("2026-12-19 00:00"), MIDNIGHT_SOURCE, NOW)
+    assert d.due == datetime(2026, 12, 19, 0, 0, tzinfo=KST)
+
+
+def test_explicit_00_00_without_midnight_word_is_kept():
+    src = "중간발표 자료는 12/18 00:00 전에 업로드하세요."
+    raw = {"course": "", "title": "중간발표 자료", "due": "12/18 00:00",
+           "evidence": "중간발표 자료는 12/18 00:00 전에 업로드하세요."}
+    d, _ = validate_item(raw, src, NOW)
+    assert d.due == datetime(2026, 12, 18, 0, 0, tzinfo=KST)

@@ -1,7 +1,7 @@
 """LLM이 뽑은 마감 항목 검증 (순수 로직)."""
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from app.dates import parse_deadline
 
@@ -37,16 +37,41 @@ def _clean_str(value: object) -> str:
     return _norm(value) if isinstance(value, str) else ""
 
 
-def _midnight_means_end_of_day(due: datetime, evidence: str) -> datetime:
-    """R11: '12/18 자정까지'를 LLM이 12/18 00:00으로 주면 12/18 23:59:59로 본다.
+# 근거 문장 안의 명시적 날짜 (월, 일)
+_EVIDENCE_DATES = re.compile(
+    r"\d{4}[-./](\d{1,2})[-./](\d{1,2})"
+    r"|(\d{1,2})\s*월\s*(\d{1,2})\s*일"
+    r"|(?<![\d/])(\d{1,2})\s*/\s*(\d{1,2})(?![\d/])"
+)
+MAX_PAST = timedelta(days=30)
+MAX_FUTURE = timedelta(days=400)
 
-    근거에 그 날짜가 직접 적혀 있을 때만 고친다 (이미 12/19 00:00으로 읽은 경우는 그대로).
-    """
-    if "자정" not in evidence or (due.hour, due.minute, due.second) != (0, 0, 0):
-        return due
-    m, d = due.month, due.day
-    named = re.search(rf"(?<!\d){m}\s*/\s*{d}(?!\d)|(?<!\d){m}\s*월\s*{d}\s*일", evidence)
-    return due.replace(hour=23, minute=59, second=59) if named else due
+
+def _dates_in(evidence: str) -> set[tuple[int, int]]:
+    found = set()
+    for g in _EVIDENCE_DATES.findall(evidence):
+        nums = [int(x) for x in g if x]
+        found.add((nums[0], nums[1]))
+    return found
+
+
+def _is_midnight(due: datetime, evidence: str) -> bool:
+    return "자정" in evidence and (due.hour, due.minute, due.second) == (0, 0, 0)
+
+
+def _matches_evidence(due: datetime, named: set[tuple[int, int]], evidence: str) -> bool:
+    """리뷰 #2: 근거에 날짜가 적혀 있으면 due는 그 날짜여야 한다 (상대 날짜만 있으면 검사하지 않음)."""
+    if not named or (due.month, due.day) in named:
+        return True
+    prev = due - timedelta(days=1)  # "12/18 자정" = 12/19 00:00 으로 읽은 경우
+    return _is_midnight(due, evidence) and (prev.month, prev.day) in named
+
+
+def _midnight_means_end_of_day(due: datetime, named: set[tuple[int, int]], evidence: str) -> datetime:
+    """R11: '12/18 자정까지'를 LLM이 12/18 00:00으로 주면 12/18 23:59:59로 본다."""
+    if _is_midnight(due, evidence) and (due.month, due.day) in named:
+        return due.replace(hour=23, minute=59, second=59)
+    return due
 
 
 def validate_item(raw: object, source: str, now: datetime) -> tuple[Deadline | None, str | None]:
@@ -61,7 +86,12 @@ def validate_item(raw: object, source: str, now: datetime) -> tuple[Deadline | N
     due = parse_deadline(raw.get("due"), now)
     if due is None:
         return None, "invalid_date"
-    due = _midnight_means_end_of_day(due, evidence)
+    named = _dates_in(evidence)
+    if not _matches_evidence(due, named, evidence):
+        return None, "date_mismatch"
+    if not (now - MAX_PAST <= due <= now + MAX_FUTURE):
+        return None, "out_of_range"
+    due = _midnight_means_end_of_day(due, named, evidence)
     return Deadline(course=_clean_str(raw.get("course")), title=title, due=due, evidence=evidence), None
 
 

@@ -4,8 +4,11 @@ from datetime import datetime, timedelta, timezone
 
 KST = timezone(timedelta(hours=9), "KST")
 
-# 연도 있는 날짜: 2026-12-05, 2026.12.05, 2026/12/05
-_FULL = re.compile(r"^\s*(\d{4})[-./](\d{1,2})[-./](\d{1,2})\s*(?:(\d{1,2}):(\d{2}))?\s*$")
+# 연도 없는 날짜가 이보다 더 지났을 때만 내년으로 본다. 그보다 가까우면 지난 마감(overdue).
+ROLLOVER_DAYS = 60
+
+# 연도 있는 날짜: 2026-12-05, 2026.12.05, 2026/12/05, 2026-12-05T23:59(:00)
+_FULL = re.compile(r"^\s*(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:[\sT]*(\d{1,2}):(\d{2})(?::\d{2})?)?\s*$")
 # 연도 없는 날짜: 12/5, 12.5, 12월 5일
 _SHORT = re.compile(r"^\s*(\d{1,2})(?:[/.]|월\s*)(\d{1,2})일?\s*(?:(\d{1,2}):(\d{2}))?\s*$")
 
@@ -35,7 +38,7 @@ def parse_deadline(text: object, now: datetime) -> datetime | None:
         if result is None:
             # 올해에 없는 날짜(예: 2/29)는 내년에도 시도해 본다
             return _build(today.year + 1, int(mo), int(d), hh, mm)
-        if result.date() < today:
+        if (today - result.date()).days > ROLLOVER_DAYS:
             return _build(today.year + 1, int(mo), int(d), hh, mm)
         return result
     return None

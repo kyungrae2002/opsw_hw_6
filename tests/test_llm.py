@@ -4,7 +4,7 @@ from datetime import datetime
 import pytest
 
 from app.dates import KST
-from app.llm import LLMClient, LLMStats, extract_deadlines
+from app.llm import DEFAULT_MODEL, LLMClient, LLMStats, extract_deadlines
 
 NOW = datetime(2026, 11, 30, 15, 0, tzinfo=KST)
 SOURCE = "[오픈소스SW] 공지\nHW6는 12월 9일 23:59까지 e-campus에 제출하세요."
@@ -176,3 +176,9 @@ def test_client_from_env_without_base_url_is_disabled(monkeypatch):
     monkeypatch.setenv("FACTCHAT_API_KEY", "env-key")
     monkeypatch.delenv("FACTCHAT_BASE_URL", raising=False)
     assert LLMClient.from_env(post=FakePost()).enabled is False
+
+
+def test_blank_model_env_uses_default(monkeypatch):
+    # 리뷰 #4: compose는 값이 없어도 FACTCHAT_MODEL="" 을 넘긴다 → model:"" 로 4xx가 나면 안 된다
+    monkeypatch.setenv("FACTCHAT_MODEL", "")
+    assert LLMClient.from_env(post=FakePost()).model == DEFAULT_MODEL

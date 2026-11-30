@@ -17,6 +17,7 @@ from app.extract import Deadline, validate_items
 from app.fallback import extract_by_rules
 
 MAX_ATTEMPTS = 2
+DEFAULT_MODEL = "gpt-5.4-nano"  # FactChat gateway 모델 목록에 있는 모델
 
 SYSTEM_PROMPT = (
     "너는 대학 공지에서 마감 일정을 뽑는 도우미다. 반드시 JSON만 출력한다. "
@@ -66,7 +67,7 @@ class LLMClient:
         return cls(
             api_key=os.environ.get("FACTCHAT_API_KEY", ""),
             base_url=os.environ.get("FACTCHAT_BASE_URL", ""),
-            model=os.environ.get("FACTCHAT_MODEL", "gpt-4o-mini"),
+            model=os.environ.get("FACTCHAT_MODEL") or DEFAULT_MODEL,
             post=post,
         )
 

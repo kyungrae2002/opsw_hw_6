@@ -89,3 +89,24 @@ def test_d_day_uses_kst_even_if_now_given_in_utc():
     from datetime import timezone
     now_utc = datetime(2026, 11, 30, 16, 0, tzinfo=timezone.utc)  # = 12/1 01:00 KST
     assert d_day_label(kst(2026, 12, 1, 23, 0), now_utc) == "D-DAY"
+
+
+# --- 리뷰 #3: 최근 지난 날짜는 내년으로 넘기지 않는다 (지난 마감 = overdue) ---
+
+def test_recently_passed_month_day_stays_this_year():
+    # 어제 마감이던 공지를 364일 뒤로 보내면 안 된다
+    assert parse_deadline("11/29", NOW) == kst(2026, 11, 29, 23, 59, 59)
+
+
+def test_far_passed_month_day_still_rolls_to_next_year():
+    assert parse_deadline("1/5", kst(2026, 12, 30, 9, 0)) == kst(2027, 1, 5, 23, 59, 59)
+
+
+# --- 리뷰 #6: LLM이 자주 쓰는 ISO 변형 ---
+
+def test_parses_iso_with_t_separator():
+    assert parse_deadline("2026-12-05T23:59", NOW) == kst(2026, 12, 5, 23, 59)
+
+
+def test_parses_iso_with_seconds():
+    assert parse_deadline("2026-12-05 23:59:00", NOW) == kst(2026, 12, 5, 23, 59)

@@ -149,3 +149,32 @@ def test_explicit_00_00_without_midnight_word_is_kept():
            "evidence": "중간발표 자료는 12/18 00:00 전에 업로드하세요."}
     d, _ = validate_item(raw, src, NOW)
     assert d.due == datetime(2026, 12, 18, 0, 0, tzinfo=KST)
+
+
+# --- 리뷰 #2: due가 근거 문장의 날짜와 다르면 버린다 ---
+
+def test_due_not_matching_date_in_evidence_is_discarded():
+    # 근거는 12월 9일인데 LLM이 12/19라고 답함
+    assert validate_item(item(due="2026-12-19 23:59"), SOURCE, NOW) == (None, "date_mismatch")
+
+
+def test_due_matching_slash_date_in_evidence_is_kept():
+    raw = {"course": "자료구조", "title": "기말고사", "due": "2026-12-15 10:00",
+           "evidence": "기말고사는 12/15 10:00 공학관 101호에서 봅니다."}
+    d, reason = validate_item(raw, SOURCE, NOW)
+    assert reason is None and d.due.day == 15
+
+
+def test_relative_date_evidence_without_explicit_date_is_not_checked():
+    src = "[운영체제] 보고서는 이번 주 금요일 18시까지 내세요."
+    raw = {"course": "운영체제", "title": "보고서", "due": "2026-12-04 18:00",
+           "evidence": "보고서는 이번 주 금요일 18시까지 내세요."}
+    d, reason = validate_item(raw, src, NOW)
+    assert reason is None and d.due.day == 4
+
+
+def test_due_far_in_the_past_is_out_of_range():
+    src = "HW6는 2025년이 아니라 올해 제출입니다. 마감 2025-12-09"
+    raw = {"course": "", "title": "HW6", "due": "2025-12-09",
+           "evidence": "마감 2025-12-09"}
+    assert validate_item(raw, src, NOW) == (None, "out_of_range")

@@ -12,8 +12,8 @@ export HOST_PORT
 
 compose() { docker compose -p "$PROJECT" -f compose.yml "$@"; }
 
-# 지금 돌고 있는 이미지 (롤백용). 첫 배포면 비어 있다.
-CID="$(compose ps -q web 2>/dev/null || true)"
+# 직전 컨테이너의 이미지 (롤백용). 멈춰 있거나 재시작 중이어도 찾도록 -a. 첫 배포면 비어 있다.
+CID="$(compose ps -a -q web 2>/dev/null || true)"
 PREV_IMAGE=""
 if [ -n "$CID" ]; then
   PREV_IMAGE="$(docker inspect --format '{{.Config.Image}}' "$CID" 2>/dev/null || true)"

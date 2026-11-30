@@ -1,0 +1,18 @@
+services:
+  web:
+    image: ${IMAGE:-deadline-inbox:local}
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8000}:8000"
+    environment:
+      FACTCHAT_API_KEY: ${FACTCHAT_API_KEY:-}      # GitHub Secrets / .env 에서만, 코드에는 없음
+      FACTCHAT_BASE_URL: ${FACTCHAT_BASE_URL:-}
+      FACTCHAT_MODEL: ${FACTCHAT_MODEL:-}
+      APP_VERSION: ${APP_VERSION:-dev}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+    volumes:
+      - deadline-data:/data                         # 계정·마감 데이터는 여기 (재배포해도 유지)
+
+volumes:
+  deadline-data:

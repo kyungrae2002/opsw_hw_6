@@ -67,7 +67,7 @@ class LLMClient:
         return cls(
             api_key=os.environ.get("FACTCHAT_API_KEY", ""),
             base_url=os.environ.get("FACTCHAT_BASE_URL", ""),
-            model=os.environ.get("FACTCHAT_MODEL", "gpt-4o-mini"),
+            model=os.environ.get("FACTCHAT_MODEL") or DEFAULT_MODEL,
             post=post,
         )
 

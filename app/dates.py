@@ -43,7 +43,7 @@ def parse_deadline(text: object, now: datetime) -> datetime | None:
 
 def d_day_label(deadline: datetime, now: datetime) -> str:
     """KST 자정 기준 D-day 표시."""
-    days = (deadline - now).days  # demo: 자정 기준 대신 24시간 단위로 계산하는 버그
+    days = (deadline.astimezone(KST).date() - now.astimezone(KST).date()).days
     if days == 0:
         return "D-DAY"
     if days > 0:

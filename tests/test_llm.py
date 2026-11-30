@@ -69,7 +69,7 @@ def test_request_contains_source_model_and_bearer_key():
     assert call["url"] == "https://llm.example/v1/chat/completions"
     assert call["headers"]["Authorization"] == "Bearer test-key"
     assert call["json"]["model"] == "test-model"
-    assert SOURCE in json.dumps(call["json"], ensure_ascii=False)
+    assert SOURCE in call["json"]["messages"][-1]["content"]
     assert call["timeout"] is not None
 
 

@@ -54,10 +54,8 @@ jobs:
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      # 여기서는 docker login을 하지 않는다: 이미지는 public이라 pull만 하면 되고,
+      # launchd 서비스로 도는 Mac runner는 키체인(credsStore)에 접근할 수 없다 (-25308).
       - name: Deploy
         env:
           IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/deadline-inbox:${{ github.sha }}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block user %}
+<span class="muted">{{ username }}</span>
+<form method="post" action="/logout" style="margin:0"><button class="link">로그아웃</button></form>
+{% endblock %}
+{% block content %}
+<h1>{{ username }}님의 마감</h1>
+
+{% if crowded %}
+<div class="warn">⚠️ 마감이 몰린 날: {{ crowded | join(", ") }} — 하루에 3개 이상입니다. 미리 시작하세요.</div>
+{% endif %}
+
+<div class="card">
+  <h2>공지 붙여넣기</h2>
+  <form method="post" action="/extract">
+    <textarea name="text" maxlength="{{ max_chars }}" placeholder="[오픈소스SW] HW6는 12월 9일 23:59까지 e-campus에 제출하세요." required></textarea>
+    <p style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="muted">추출 방식: {% if llm_enabled %}<span class="pill">LLM</span>{% else %}<span class="pill">규칙 기반 (LLM 꺼짐)</span>{% endif %}</span>
+      <button type="submit">마감 뽑기</button>
+    </p>
+  </form>
+</div>
+
+<div class="card">
+  <h2>다가오는 마감 ({{ items | length }})</h2>
+  {% for it in items %}
+  <div class="row">
+    <div class="dday {{ it.urgency }}">{{ it.d_day }}</div>
+    <div class="grow">
+      <div><b>{{ it.title }}</b> {% if it.course %}<span class="pill">{{ it.course }}</span>{% endif %}</div>
+      <div class="muted">{{ it.due_text }} · {{ it.urgency_label }}</div>
+      <div class="ev">근거: “{{ it.evidence }}”</div>
+    </div>
+    <form method="post" action="/deadlines/{{ it.id }}/delete"><button class="link">삭제</button></form>
+  </div>
+  {% else %}
+  <p class="muted">아직 저장된 마감이 없습니다.</p>
+  {% endfor %}
+</div>
+{% endblock %}

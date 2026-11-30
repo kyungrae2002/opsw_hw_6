@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Deadline Inbox{% endblock %}</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --ink:#1d2033; --muted:#6b7080; --line:#e4e6ef;
+          --brand:#4f46e5; --red:#dc2626; --orange:#ea580c; --amber:#ca8a04; --green:#16a34a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family: -apple-system, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; }
+  header { background:var(--card); border-bottom:1px solid var(--line); }
+  .bar { max-width:880px; margin:0 auto; padding:14px 16px; display:flex; gap:16px; align-items:center; }
+  .logo { font-weight:800; color:var(--brand); text-decoration:none; }
+  .bar a { color:var(--muted); text-decoration:none; font-size:14px; }
+  .bar .sp { flex:1; }
+  main { max-width:880px; margin:24px auto; padding:0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px; }
+  h1 { font-size:22px; margin:0 0 16px; } h2 { font-size:17px; margin:0 0 12px; }
+  textarea, input { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; }
+  textarea { min-height:140px; resize:vertical; }
+  button { background:var(--brand); color:#fff; border:0; border-radius:10px; padding:10px 18px; font:inherit; font-weight:600; cursor:pointer; }
+  button.link { background:none; color:var(--muted); padding:0; font-weight:400; font-size:13px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .warn { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:10px; padding:10px 14px; margin-bottom:16px; }
+  .err { color:var(--red); margin-bottom:12px; }
+  .row { display:flex; gap:14px; align-items:flex-start; padding:12px 0; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .dday { min-width:70px; text-align:center; font-weight:800; border-radius:8px; padding:6px 0; color:#fff; }
+  .overdue { background:#9ca3af; } .urgent { background:var(--red); } .soon { background:var(--orange); } .normal { background:var(--green); }
+  .grow { flex:1; min-width:0; }
+  .ev { font-size:12px; color:var(--muted); margin-top:4px; overflow-wrap:anywhere; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:12px; }
+  .stat b { display:block; font-size:28px; }
+  .pill { display:inline-block; font-size:12px; padding:2px 8px; border-radius:99px; background:#eef2ff; color:var(--brand); }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="/">Deadline Inbox</a>
+  <a href="/">마감 목록</a><a href="/stats">운영 현황</a>
+  <span class="sp"></span>
+  {% block user %}{% endblock %}
+</div></header>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>

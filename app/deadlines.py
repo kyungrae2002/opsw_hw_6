@@ -21,7 +21,8 @@ def urgency(due: datetime, now: datetime) -> str:
     return "normal"
 
 
-def _title_key(title: str) -> str:
+def title_key(title: str) -> str:
+    """중복 판단용 제목 정규화: 대소문자·공백·기호 무시."""
     return re.sub(r"[\W_]+", "", title.casefold())
 
 
@@ -29,7 +30,7 @@ def dedupe(items: list[Deadline]) -> list[Deadline]:
     seen: set[tuple] = set()
     out: list[Deadline] = []
     for d in items:
-        key = (d.course.strip(), _title_key(d.title), d.due)
+        key = (d.course.strip(), title_key(d.title), d.due)
         if key not in seen:
             seen.add(key)
             out.append(d)

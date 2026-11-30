@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>추출 결과</h1>
+<div class="stats" style="margin-bottom:16px;">
+  <div class="card stat"><b>{{ found }}</b><span class="muted">찾은 마감</span></div>
+  <div class="card stat"><b>{{ added }}</b><span class="muted">새로 저장</span></div>
+  <div class="card stat"><b>{{ discarded_total }}</b><span class="muted">검증에서 버린 항목</span></div>
+</div>
+<div class="card">
+  <ul>
+    {% if used_fallback %}
+    <li>LLM을 쓸 수 없어 <b>규칙 기반</b> 추출로 대신했습니다.</li>
+    {% else %}
+    <li>LLM이 뽑은 항목 중 원문 검증을 통과한 것만 저장했습니다.</li>
+    {% endif %}
+    <li>버린 항목 {{ discarded_total }}개{% if discarded %}: {% for label, n in discarded %}{{ label }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</li>
+    <li>이미 저장된 마감과 같은 항목은 다시 저장하지 않았습니다.</li>
+  </ul>
+  {% for d in deadlines %}
+  <div class="row">
+    <div class="dday normal" style="background:var(--brand)">{{ d.d_day }}</div>
+    <div class="grow">
+      <div><b>{{ d.title }}</b> {% if d.course %}<span class="pill">{{ d.course }}</span>{% endif %}</div>
+      <div class="muted">{{ d.due_text }}</div>
+      <div class="ev">근거: “{{ d.evidence }}”</div>
+    </div>
+  </div>
+  {% endfor %}
+  <p><a href="/"><button type="button">목록으로</button></a></p>
+</div>
+{% endblock %}

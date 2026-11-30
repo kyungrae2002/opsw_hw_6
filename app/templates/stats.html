@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>운영 현황</h1>
+<div class="stats" style="margin-bottom:16px;">
+  <div class="card stat"><b>{{ stats.calls }}</b><span class="muted">LLM 호출</span></div>
+  <div class="card stat"><b>{{ stats.failures }}</b><span class="muted">호출 실패</span></div>
+  <div class="card stat"><b>{{ stats.discarded }}</b><span class="muted">검증에서 버린 항목</span></div>
+  <div class="card stat"><b>{{ stats.fallbacks }}</b><span class="muted">대체 동작 횟수</span></div>
+</div>
+<div class="card">
+  <h2>서비스 상태</h2>
+  <p>LLM: <span class="pill">{{ llm }}</span> · 모델 {{ model }}</p>
+  <p>배포 버전: <span class="pill">{{ version }}</span></p>
+</div>
+{% endblock %}
